@@ -66,6 +66,71 @@ Define the group policy in the same network, or fix the name:
             if policy.get("name") is not None
         }
 
+    @staticmethod
+    def _names(value):
+        """Return *value* as a list of unique template names (first occurrence
+        wins), or None if it is not a list of non-empty strings."""
+        if value is None:
+            return []
+        if not isinstance(value, list) or not all(
+            isinstance(name, str) and name for name in value
+        ):
+            return None
+        return list(dict.fromkeys(value))
+
+    @staticmethod
+    def _c3_merge(seqs):
+        """Merge precedence lists (highest precedence first) preserving the
+        order of every list (C3 linearization), or return None."""
+        seqs = [list(seq) for seq in seqs if seq]
+        result = []
+        while seqs:
+            for seq in seqs:
+                head = seq[0]
+                if not any(head in other[1:] for other in seqs):
+                    break
+            else:
+                return None
+            result.append(head)
+            seqs = [seq[1:] if seq[0] == head else seq for seq in seqs]
+            seqs = [seq for seq in seqs if seq]
+        return result
+
+    @classmethod
+    def _expand(cls, templates, names):
+        """Return the names of the templates applied for *names* in application
+        order, including inherited ones, as the renderer does (later templates
+        take precedence, parents are applied first, C3 linearization). Return
+        None if rendering fails: for an unknown template, an invalid
+        `templates` attribute, an inheritance cycle or an inconsistent order."""
+        precedence = {}
+
+        def linearize(names, stack):
+            names = cls._names(names)
+            if names is None:
+                return None
+            seqs = []
+            for name in reversed(names):
+                seq = precedence_of(name, stack)
+                if seq is None:
+                    return None
+                seqs.append(seq)
+            return cls._c3_merge([*seqs, list(reversed(names))])
+
+        def precedence_of(name, stack):
+            if name in precedence:
+                return precedence[name]
+            if name in stack or name not in templates:
+                return None
+            parents = linearize(templates[name].get("templates"), (*stack, name))
+            if parents is None:
+                return None
+            precedence[name] = [name, *parents]
+            return precedence[name]
+
+        merged = linearize(names, ())
+        return None if merged is None else list(reversed(merged))
+
     @classmethod
     def match(cls, inventory):
         meraki = inventory.get("meraki") or {}
@@ -73,11 +138,11 @@ Define the group policy in the same network, or fix the name:
         # but keeps each network's `templates` list: without the section,
         # the networks are already complete.
         rendered = "templates" not in meraki
-        model_templates = {
-            template.get("name"): template.get("configuration") or {}
-            for template in (meraki.get("templates") or {}).get("networks") or []
-            if template.get("type") == "model"
-        }
+        templates = {}
+        for template in (meraki.get("templates") or {}).get("networks") or []:
+            if isinstance(template, dict):
+                # The first definition of a name wins, as when rendered
+                templates.setdefault(template.get("name"), template)
 
         violations = []
         reported = set()
@@ -94,18 +159,24 @@ Define the group policy in the same network, or fix the name:
                         f".organizations[name={context['organization']}]"
                         f".networks[name={context['network']}]"
                     )
-                    template_names = [] if rendered else network.get("templates") or []
+                    template_names = cls._expand(
+                        templates, None if rendered else network.get("templates")
+                    )
                     # File templates are only known once rendered
-                    if any(name not in model_templates for name in template_names):
+                    if template_names is None or any(
+                        templates[name].get("type") != "model"
+                        for name in template_names
+                    ):
                         continue
 
-                    # The network and its model templates are merged when rendered,
-                    # so a reference may point to a group policy of either
+                    # The network and its model templates (incl. inherited ones)
+                    # are merged when rendered, so a reference may point to a
+                    # group policy of either
                     sources = [(network_path, {}, network)] + [
                         (
                             f"meraki.templates.networks[name={name}].configuration",
                             {"template": name},
-                            model_templates[name],
+                            templates[name].get("configuration") or {},
                         )
                         for name in template_names
                     ]
