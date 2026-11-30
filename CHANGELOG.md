@@ -38,6 +38,7 @@ New Features:
 - Add support for `vrf_name` on `networks_appliance_static_routes` (issue #2085) (requires MX 26.2+ and the provider release containing https://github.com/CiscoDevNet/terraform-provider-meraki/pull/292)
 - Add support for `vrf_name` on `networks_appliance_traffic_shaping_uplink_selection` WAN and VPN uplink preference rules (issue #2041) (requires MX 26.2+ and the provider release containing https://github.com/CiscoDevNet/terraform-provider-meraki/pull/292)
 - Add support for `vrf_names` on `networks_appliance_vpn_site_to_site_vpn` hubs — `networks_appliance_vpn_site_to_site_hub_vrfs` resource (`meraki_appliance_vpn_site_to_site_hub_vrfs`) (Beta API) (issue #2043) (requires the provider release containing https://github.com/CiscoDevNet/terraform-provider-meraki/pull/292)
+- Add variable schemas (`variable_schema` of network and device templates), which declare the variables a template uses: a template with a schema may only reference the variables it declares (or those of the templates it inherits from), and the variables of all templates of a network or device are checked against the schemas before any template is rendered; strings are converted to a declared `int`, `num` or `bool`
 
 ## 0.12.0
 
