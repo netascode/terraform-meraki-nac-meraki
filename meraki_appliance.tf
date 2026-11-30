@@ -844,7 +844,7 @@ resource "meraki_appliance_site_to_site_vpn" "networks_appliance_vpn_site_to_sit
 }
 
 locals {
-  networks_appliance_vpn_site_to_site_hub_vrfs = flatten([
+  networks_appliance_vpn_site_to_site_hubs_vrfs = flatten([
     for domain in try(local.meraki.domains, []) : [
       for organization in try(domain.organizations, []) : [
         for network in try(organization.networks, []) : [
@@ -864,8 +864,8 @@ locals {
   ])
 }
 
-resource "meraki_appliance_vpn_site_to_site_hub_vrfs" "networks_appliance_vpn_site_to_site_hub_vrfs" {
-  for_each       = { for v in local.networks_appliance_vpn_site_to_site_hub_vrfs : v.key => v }
+resource "meraki_appliance_vpn_site_to_site_hub_vrfs" "networks_appliance_vpn_site_to_site_hubs_vrfs" {
+  for_each       = { for v in local.networks_appliance_vpn_site_to_site_hubs_vrfs : v.key => v }
   network_id     = each.value.network_id
   hub_network_id = each.value.hub_network_id
   vrfs           = each.value.vrfs
