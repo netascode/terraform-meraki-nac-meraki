@@ -2,6 +2,7 @@
 
 New Features:
 
+- Add `copy_from_network_name` to networks, which creates a network as a copy of an unmanaged network of the same organization, including its firmware versions (requires a provider release with `copy_from_network_id` on `meraki_network`, https://github.com/CiscoDevNet/terraform-provider-meraki/pull/325)
 - Add `GLOBAL` template variable, which contains the complete `meraki` section of the data model, to network and device templates (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
 - Device templates inherit the variables of their network; device variables take precedence (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
 - Write the model file to `model.yaml` by default; set `write_model_file` to `""` to disable it (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
