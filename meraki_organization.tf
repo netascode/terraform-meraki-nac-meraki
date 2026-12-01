@@ -52,14 +52,15 @@ locals {
     for domain in try(local.meraki.domains, []) : [
       for organization in try(domain.organizations, []) : [
         for network in try(organization.networks, []) : {
-          key             = format("%s/%s/%s", domain.name, organization.name, network.name)
-          managed         = try(network.managed, local.defaults.meraki.domains.organizations.networks.managed, true)
-          organization_id = local.organization_ids[format("%s/%s", domain.name, organization.name)]
-          name            = try(network.name, local.defaults.meraki.domains.organizations.networks.name, null)
-          product_types   = try(network.product_types, local.defaults.meraki.domains.organizations.networks.product_types, null)
-          tags            = try(network.tags, local.defaults.meraki.domains.organizations.networks.tags, null)
-          time_zone       = try(network.time_zone, local.defaults.meraki.domains.organizations.networks.time_zone, null)
-          notes           = try(network.notes, local.defaults.meraki.domains.organizations.networks.notes, null)
+          key                  = format("%s/%s/%s", domain.name, organization.name, network.name)
+          managed              = try(network.managed, local.defaults.meraki.domains.organizations.networks.managed, true)
+          organization_id      = local.organization_ids[format("%s/%s", domain.name, organization.name)]
+          name                 = try(network.name, local.defaults.meraki.domains.organizations.networks.name, null)
+          product_types        = try(network.product_types, local.defaults.meraki.domains.organizations.networks.product_types, null)
+          tags                 = try(network.tags, local.defaults.meraki.domains.organizations.networks.tags, null)
+          time_zone            = try(network.time_zone, local.defaults.meraki.domains.organizations.networks.time_zone, null)
+          copy_from_network_id = try(network.copy_from_network_id, local.defaults.meraki.domains.organizations.networks.copy_from_network_id, null)
+          notes                = try(network.notes, local.defaults.meraki.domains.organizations.networks.notes, null)
         }
       ]
     ]
@@ -77,13 +78,14 @@ locals {
 }
 
 resource "meraki_network" "organizations_networks" {
-  for_each        = { for v in local.managed_organizations_networks : v.key => v }
-  organization_id = each.value.organization_id
-  name            = each.value.name
-  product_types   = each.value.product_types
-  tags            = each.value.tags
-  time_zone       = each.value.time_zone
-  notes           = each.value.notes
+  for_each             = { for v in local.managed_organizations_networks : v.key => v }
+  organization_id      = each.value.organization_id
+  name                 = each.value.name
+  product_types        = each.value.product_types
+  tags                 = each.value.tags
+  time_zone            = each.value.time_zone
+  copy_from_network_id = each.value.copy_from_network_id
+  notes                = each.value.notes
   depends_on = [
     meraki_organization_inventory_claim.organizations_inventory,
   ]
