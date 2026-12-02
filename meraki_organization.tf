@@ -61,9 +61,9 @@ locals {
           time_zone       = try(network.time_zone, local.defaults.meraki.domains.organizations.networks.time_zone, null)
           notes           = try(network.notes, local.defaults.meraki.domains.organizations.networks.notes, null)
           # Only the key of the network to copy is computed here. It is resolved to an ID in the
-          # meraki_network resource below, from the data source: resolving it in this local
-          # would make the data source's for_each depend on itself.
-          copy_from_network_key = try(network.copy_from_network_name, null) == null ? null : format("%s/%s/%s", domain.name, organization.name, network.copy_from_network_name)
+          # meraki_network resource below, from the data source: resolving it via
+          # organizations_network_ids would make meraki_network depend on itself.
+          copy_from_network_key = try(format("%s/%s/%s", domain.name, organization.name, network.copy_from_network_name), null)
         }
       ]
     ]
@@ -88,8 +88,8 @@ resource "meraki_network" "organizations_networks" {
   tags            = each.value.tags
   time_zone       = each.value.time_zone
   notes           = each.value.notes
-  # copy_from_network_name must refer to an unmanaged network (validation rule 303 in nac-meraki),
-  # so the ID always comes from the data source, never from this resource.
+  # copy_from_network_name must refer to an unmanaged network, so the ID always comes from the
+  # data source, never from this resource.
   copy_from_network_id = each.value.copy_from_network_key == null ? null : data.meraki_network.organizations_networks[each.value.copy_from_network_key].id
   depends_on = [
     meraki_organization_inventory_claim.organizations_inventory,
