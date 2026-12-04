@@ -1,8 +1,49 @@
+## 0.13.0
+
+New Features:
+
+- Add support for organization-level WAN VRF enablement — `organizations_appliance_routing_vrfs_settings_enabled` resource (`meraki_appliance_routing_vrfs_settings`) (issue #2038) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/218)
+- Add support for organization VRFs — `organizations_routing_vrfs` resource (`meraki_routing_vrf`) (Beta API) (issue #2040) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/218)
+- Add support for `vrf_name` on `networks_appliance_vlans` and `networks_appliance_single_lan` (Single LAN requires MX 26.2.1+), assigning a VLAN or the Single LAN to a VRF from `organizations_routing_vrfs` or `Default` (issue #2039) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/218)
+- Add support for `vrf_name` on `networks_appliance_static_routes` (issue #2085) (requires MX 26.2+) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/218)
+- Add support for `vrf_name` on `networks_appliance_traffic_shaping_uplink_selection` WAN and VPN uplink preference rules (issue #2041) (requires MX 26.2+) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/218)
+- Add support for `vrf_names` on `networks_appliance_vpn_site_to_site_vpn` hubs — `networks_appliance_vpn_site_to_site_hub_vrfs` resource (`meraki_appliance_vpn_site_to_site_hub_vrfs`) (Beta API) (issue #2043) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/218)
+- Add support for `nat_traversal` (`mode`, `public_ip`, `public_port`), `peer_sgt_capable` and `host_translations` on `networks_appliance_vpn_site_to_site_vpn` (Meraki API v1.76.0) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/235)
+- Add support for `source` (`cidr`, `port`, `vlan_id`) on custom `networks_appliance_traffic_shaping_vpn_exclusions`, and for the `major_application_rules` and `applications` rules (Beta API) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/234)
+- Add support for template inheritance and default template variables (requires `netascode/utils` 2.4.0 or later) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/232)
+- Add variable schemas (`variable_schema` of network and device templates), which declare the variables a template uses: a template with a schema may only reference the variables it declares (or those of the templates it inherits from), and the variables of all templates of a network or device are checked against the schemas before any template is rendered; strings are converted to a declared `int`, `num` or `bool`
+- Add `copy_from_network_name` to networks, which creates a network as a copy of an unmanaged network of the same organization, including its firmware versions (requires provider 1.17.0, which adds `copy_from_network_id` to `meraki_network`, https://github.com/CiscoDevNet/terraform-provider-meraki/pull/325) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/241)
+- Add `GLOBAL` template variable, which contains the complete `meraki` section of the data model, to network and device templates (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
+- Device templates inherit the variables of their network; device variables take precedence (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
+- Write the model file to `model.yaml` by default; set `write_model_file` to `""` to disable it (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
+- Fail early with a clear error if none of `yaml_directories`, `yaml_files` or a non-empty `model` is provided (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
+
+Enhancements:
+
+- Render the model (merge, defaults, network and device templates) with the `render_meraki_model` function of the `netascode/utils` provider instead of the `modules/model` submodule (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
+- Add NaC artifacts under `nac/` (manifest, schema, validation rules and test templates) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/222, https://github.com/netascode/terraform-meraki-nac-meraki/pull/227)
+
+Minimum Required Providers:
+
+- Raise the minimum required `CiscoDevNet/meraki` provider version to `1.17.0` (required for `copy_from_network_id`, https://github.com/CiscoDevNet/terraform-provider-meraki/pull/325), and cap it below `2.0.0`, in `versions.tf`. Consumers pinned to an older provider must upgrade. (https://github.com/netascode/terraform-meraki-nac-meraki/pull/236, https://github.com/netascode/terraform-meraki-nac-meraki/pull/242)
+- Require `netascode/utils` `>= 2.6.0, < 3.0.0` and `hashicorp/local` `>= 2.5.0, < 3.0.0` in `versions.tf`. Consumers pinned to an older `utils` provider must upgrade. (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221, https://github.com/netascode/terraform-meraki-nac-meraki/pull/233, https://github.com/netascode/terraform-meraki-nac-meraki/pull/237)
+
+Bug Fixes:
+
+- Fix template variables with string values that look like numbers or booleans (e.g. `"007"`) being converted to numbers or booleans when used as a whole (e.g. `${vlan}`) (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
+- Fix the model file (`write_model_file`) containing the resolved values of `!env` tags, which may be secrets: it now contains the `!env` tags instead (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
+- Fix NetFlow configuration (`meraki_network_netflow`) failing on a fresh deployment with "This network does not support NetFlow traffic reporting" by waiting for devices to be claimed into the network (https://github.com/netascode/terraform-meraki-nac-meraki/pull/223)
+- Fix destroy failing with "Cannot delete a profile with radios assigned to it" by removing devices from the network before deleting wireless RF profiles (https://github.com/netascode/terraform-meraki-nac-meraki/pull/224)
+- Fix XDR networks integration (`meraki_organization_integrations_xdr_networks`) failing on a fresh deployment with "The following networks are not eligible for XDR" by waiting for devices to be claimed into the network (https://github.com/netascode/terraform-meraki-nac-meraki/pull/226)
+
+Breaking Changes:
+
+- Remove the `modules/model` submodule. State is migrated automatically via `moved` blocks for `local_sensitive_file.model` and `local_sensitive_file.defaults`; consumers referencing `module.meraki.module.model` directly must update their references (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
+
 ## 0.13.0-beta.1
 
 New Features:
 
-- Add `copy_from_network_name` to networks, which creates a network as a copy of an unmanaged network of the same organization, including its firmware versions (requires a provider release with `copy_from_network_id` on `meraki_network`, https://github.com/CiscoDevNet/terraform-provider-meraki/pull/325)
 - Add `GLOBAL` template variable, which contains the complete `meraki` section of the data model, to network and device templates (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
 - Device templates inherit the variables of their network; device variables take precedence (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
 - Write the model file to `model.yaml` by default; set `write_model_file` to `""` to disable it (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
@@ -28,22 +69,6 @@ Bug Fixes:
 Breaking Changes:
 
 - Remove the `modules/model` submodule. State is migrated automatically via `moved` blocks for `local_sensitive_file.model` and `local_sensitive_file.defaults`; consumers referencing `module.meraki.module.model` directly must update their references (https://github.com/netascode/terraform-meraki-nac-meraki/pull/221)
-
-## Unreleased
-
-New Features:
-
-- Add support for organization-level WAN VRF enablement — `organizations_appliance_routing_vrfs_settings_enabled` resource (`meraki_appliance_routing_vrfs_settings`) (issue #2038) (requires the provider release containing https://github.com/CiscoDevNet/terraform-provider-meraki/pull/292)
-- Add support for organization VRFs — `organizations_routing_vrfs` resource (`meraki_routing_vrf`) (Beta API) (issue #2040) (requires the provider release containing https://github.com/CiscoDevNet/terraform-provider-meraki/pull/292)
-- Add support for `vrf_name` on `networks_appliance_vlans` and `networks_appliance_single_lan` (Single LAN requires MX 26.2.1+), assigning a VLAN or the Single LAN to a VRF from `organizations_routing_vrfs` or `Default` (issue #2039) (requires the provider release containing https://github.com/CiscoDevNet/terraform-provider-meraki/pull/292)
-- Add support for `vrf_name` on `networks_appliance_static_routes` (issue #2085) (requires MX 26.2+ and the provider release containing https://github.com/CiscoDevNet/terraform-provider-meraki/pull/292)
-- Add support for `vrf_name` on `networks_appliance_traffic_shaping_uplink_selection` WAN and VPN uplink preference rules (issue #2041) (requires MX 26.2+ and the provider release containing https://github.com/CiscoDevNet/terraform-provider-meraki/pull/292)
-- Add support for `vrf_names` on `networks_appliance_vpn_site_to_site_vpn` hubs — `networks_appliance_vpn_site_to_site_hub_vrfs` resource (`meraki_appliance_vpn_site_to_site_hub_vrfs`) (Beta API) (issue #2043) (requires the provider release containing https://github.com/CiscoDevNet/terraform-provider-meraki/pull/292)
-- Add variable schemas (`variable_schema` of network and device templates), which declare the variables a template uses: a template with a schema may only reference the variables it declares (or those of the templates it inherits from), and the variables of all templates of a network or device are checked against the schemas before any template is rendered; strings are converted to a declared `int`, `num` or `bool`
-
-Minimum Required Meraki Provider:
-
-- Raise the minimum required `CiscoDevNet/meraki` provider version to `1.17.0` in `versions.tf` (required for the new feature copy_from_network_id resource) https://github.com/CiscoDevNet/terraform-provider-meraki/pull/325. Consumers pinned to an older provider must upgrade. 
 
 ## 0.12.0
 
