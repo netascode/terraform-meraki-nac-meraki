@@ -40,6 +40,10 @@ New Features:
 - Add support for `vrf_names` on `networks_appliance_vpn_site_to_site_vpn` hubs — `networks_appliance_vpn_site_to_site_hub_vrfs` resource (`meraki_appliance_vpn_site_to_site_hub_vrfs`) (Beta API) (issue #2043) (requires the provider release containing https://github.com/CiscoDevNet/terraform-provider-meraki/pull/292)
 - Add variable schemas (`variable_schema` of network and device templates), which declare the variables a template uses: a template with a schema may only reference the variables it declares (or those of the templates it inherits from), and the variables of all templates of a network or device are checked against the schemas before any template is rendered; strings are converted to a declared `int`, `num` or `bool`
 
+Minimum Required Meraki Provider:
+
+- Raise the minimum required `CiscoDevNet/meraki` provider version to `1.17.0` in `versions.tf`. Consumers pinned to an older provider must upgrade.
+
 ## 0.12.0
 
 New Features:
