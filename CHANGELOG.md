@@ -42,7 +42,7 @@ New Features:
 
 Minimum Required Meraki Provider:
 
-- Raise the minimum required `CiscoDevNet/meraki` provider version to `1.17.0` in `versions.tf`. (required for the new feature copy_from_network_id resource) Consumers pinned to an older provider must upgrade. https://github.com/CiscoDevNet/terraform-provider-meraki/pull/325
+- Raise the minimum required `CiscoDevNet/meraki` provider version to `1.17.0` in `versions.tf` (required for the new feature copy_from_network_id resource) https://github.com/CiscoDevNet/terraform-provider-meraki/pull/325. Consumers pinned to an older provider must upgrade. 
 
 ## 0.12.0
 
