@@ -1297,6 +1297,7 @@ networks_switch_routing_multicast_override:
   switch_profiles: list(str(min=1, max=127, required=False), required=False)
   switches: list(str(min=1, max=127, required=False), required=False)
   stacks: list(str(min=1, max=127, required=False), required=False)
+  stack_names: list(str(min=1, max=127), required=False)
   igmp_snooping: bool(required=False)
   flood_unknown_multicast_traffic: bool(required=False)
 networks_switch_routing_multicast_rendezvous_point:

@@ -1,3 +1,11 @@
+## Unreleased
+
+New Features:
+
+- Add `stack_names` to switch multicast overrides. Names reference managed
+  stacks in the same network and resolve to IDs alongside literal `stacks`.
+  Unknown names and duplicate effective targets fail.
+
 ## 0.13.0
 
 New Features:
