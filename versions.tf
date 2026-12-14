@@ -1,6 +1,11 @@
 terraform {
   required_version = ">= 1.9.0"
 
+  # Must be bumped together with the module release tag.
+  provider_meta "meraki" {
+    module_name = "NAC/0.13.0"
+  }
+
   required_providers {
     meraki = {
       source  = "CiscoDevNet/meraki"
