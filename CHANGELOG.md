@@ -1,6 +1,8 @@
 ## 1.0.0
 
-This is the first stable release of the module. It contains no new features compared to `0.13.0`; it marks the module as ready for production use and the start of semantic versioning, where breaking changes to the data model or module interface are only introduced in a new major version.
+This is the first generally available (GA) release of the module. It contains no functional changes compared to `0.13.0`, apart from raising the minimum required `CiscoDevNet/meraki` provider to `1.17.1`.
+
+From this release, the module's public interface (the YAML data model, input variables and outputs) follows semantic versioning: breaking changes will only be introduced in a new major version. Features that depend on Meraki Beta APIs are marked as such in the changelog and are not covered by this commitment.
 
 The module manages Meraki Dashboard configuration declaratively from YAML, through 129 `CiscoDevNet/meraki` provider resources, across:
 
@@ -10,12 +12,6 @@ The module manages Meraki Dashboard configuration declaratively from YAML, throu
 - Switches: ports, port profiles, SmartPorts, routing, ACLs, QoS, STP and stacks
 - Wireless: SSIDs, RF profiles, firewall, splash pages, Bluetooth and radio settings
 - Cellular gateways and devices
-
-Stability:
-
-- The data model schema, validation rules and defaults are published as NaC artifacts under `nac/`, so input can be validated before deployment
-- Fresh deployments and destroys no longer fail on ordering issues between devices and the network features that depend on them (NetFlow, XDR, wireless RF profiles), and the provider now retries creating device resources while a newly claimed device is not yet ready
-- Model rendering is performed by the `render_meraki_model` function of the `netascode/utils` provider, and the model file no longer contains the resolved values of `!env` tags
 
 Minimum Required Providers:
 
