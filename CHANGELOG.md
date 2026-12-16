@@ -2,20 +2,24 @@
 
 This is the first generally available (GA) release of the module. It contains no functional changes compared to `0.13.0`, apart from raising the minimum required `CiscoDevNet/meraki` provider to `1.17.1`.
 
-From this release, the module's public interface (the YAML data model, input variables and outputs) follows semantic versioning: breaking changes will only be introduced in a new major version. Features that depend on Meraki Beta APIs are marked as such in the changelog and are not covered by this commitment.
+From this release, the module follows semantic versioning: breaking changes will only be introduced in a new major version. 
 
-The module manages Meraki Dashboard configuration declaratively from YAML, through 129 `CiscoDevNet/meraki` provider resources, across:
+Please note: Features that depend on Meraki Beta APIs are marked as such in the changelog and are not covered by this commitment and are subject to breaking changes at any time.
+
+The module includes the following major features:
 
 - Organizations: administrators, policy objects, VRFs, integrations and inventory
-- Networks: creation (including copying an existing network), settings, firmware, group policies, templates with inheritance and variable schemas, and device claiming and assignment
+- Networks: creation, settings, firmware, group policies, templates with inheritance and variable schemas, and device claiming and assignment
 - Appliances: VLANs, ports, firewall, NAT, VPN, content filtering, security, traffic shaping and uplinks
 - Switches: ports, port profiles, SmartPorts, routing, ACLs, QoS, STP and stacks
 - Wireless: SSIDs, RF profiles, firewall, splash pages, Bluetooth and radio settings
 - Cellular gateways and devices
 
+For a more extensive list of the supported features please review https://github.com/netascode/terraform-meraki-nac-meraki/blob/main/README.md
+
 Minimum Required Providers:
 
-- Raise the minimum required `CiscoDevNet/meraki` provider version to `1.17.1` in `versions.tf`. `1.17.1` adds retries when creating device-scoped resources (for example `meraki_device` and `meraki_switch_port`) while a device that was just claimed into a network is not ready yet, with the timeout configurable through the new `device_not_ready_retry_timeout` provider attribute (default 15 minutes) (https://github.com/CiscoDevNet/terraform-provider-meraki/pull/341). Consumers pinned to an older provider must upgrade.
+- Raise the minimum required `CiscoDevNet/meraki` provider version to `1.17.1` in `versions.tf`. `1.17.1` adds retries when creating device-scoped resources (for example `meraki_device` and `meraki_switch_port`) (https://github.com/CiscoDevNet/terraform-provider-meraki/pull/341). Consumers pinned to an older provider must upgrade.
 
 ## 0.13.0
 
