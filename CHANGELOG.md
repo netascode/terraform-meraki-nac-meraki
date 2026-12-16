@@ -1,3 +1,26 @@
+## 1.0.0
+
+This is the first stable release of the module. It contains no new features compared to `0.13.0`; it marks the module as ready for production use and the start of semantic versioning, where breaking changes to the data model or module interface are only introduced in a new major version.
+
+The module manages Meraki Dashboard configuration declaratively from YAML, through 129 `CiscoDevNet/meraki` provider resources, across:
+
+- Organizations: administrators, policy objects, VRFs, integrations and inventory
+- Networks: creation (including copying an existing network), settings, firmware, group policies, templates with inheritance and variable schemas, and device claiming and assignment
+- Appliances: VLANs, ports, firewall, NAT, VPN, content filtering, security, traffic shaping and uplinks
+- Switches: ports, port profiles, SmartPorts, routing, ACLs, QoS, STP and stacks
+- Wireless: SSIDs, RF profiles, firewall, splash pages, Bluetooth and radio settings
+- Cellular gateways and devices
+
+Stability:
+
+- The data model schema, validation rules and defaults are published as NaC artifacts under `nac/`, so input can be validated before deployment
+- Fresh deployments and destroys no longer fail on ordering issues between devices and the network features that depend on them (NetFlow, XDR, wireless RF profiles), and the provider now retries creating device resources while a newly claimed device is not yet ready
+- Model rendering is performed by the `render_meraki_model` function of the `netascode/utils` provider, and the model file no longer contains the resolved values of `!env` tags
+
+Minimum Required Providers:
+
+- Raise the minimum required `CiscoDevNet/meraki` provider version to `1.17.1` in `versions.tf`. `1.17.1` adds retries when creating device-scoped resources (for example `meraki_device` and `meraki_switch_port`) while a device that was just claimed into a network is not ready yet, with the timeout configurable through the new `device_not_ready_retry_timeout` provider attribute (default 15 minutes) (https://github.com/CiscoDevNet/terraform-provider-meraki/pull/341). Consumers pinned to an older provider must upgrade.
+
 ## 0.13.0
 
 New Features:
