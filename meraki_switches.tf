@@ -437,11 +437,23 @@ locals {
               switch_profiles = try(override.switch_profiles, local.defaults.meraki.domains.organizations.networks.switch.routing_multicast.overrides.switch_profiles, null)
               # TODO Map from device names to serials?
               switches = try(override.switches, local.defaults.meraki.domains.organizations.networks.switch.routing_multicast.overrides.switches, null)
-              # TODO Map from stack names to IDs?
-              stacks                                  = try(override.stacks, local.defaults.meraki.domains.organizations.networks.switch.routing_multicast.overrides.stacks, null)
+              stacks = try(override.stacks, local.defaults.meraki.domains.organizations.networks.switch.routing_multicast.overrides.stacks, null) == null && try(override.stack_names, null) == null ? null : concat(
+                try(override.stacks, local.defaults.meraki.domains.organizations.networks.switch.routing_multicast.overrides.stacks, null) == null ? [] : try(override.stacks, local.defaults.meraki.domains.organizations.networks.switch.routing_multicast.overrides.stacks),
+                [
+                  for stack_name in try(override.stack_names, []) :
+                  try(meraki_switch_stack.networks_switch_stacks[format("%s/%s/%s/%s", domain.name, organization.name, network.name, stack_name)].id, null)
+                ]
+              )
               igmp_snooping_enabled                   = try(override.igmp_snooping, local.defaults.meraki.domains.organizations.networks.switch.routing_multicast.overrides.igmp_snooping, null)
               flood_unknown_multicast_traffic_enabled = try(override.flood_unknown_multicast_traffic, local.defaults.meraki.domains.organizations.networks.switch.routing_multicast.overrides.flood_unknown_multicast_traffic, null)
             }
+          ]
+          stack_names = flatten([for override in try(network.switch.routing_multicast.overrides, []) : try(override.stack_names, [])])
+          unknown_stack_names = [
+            for override in try(network.switch.routing_multicast.overrides, []) : [
+              for stack_name in try(override.stack_names, []) : stack_name
+              if !contains(keys(meraki_switch_stack.networks_switch_stacks), format("%s/%s/%s/%s", domain.name, organization.name, network.name, stack_name))
+            ]
           ]
         } if try(network.switch.routing_multicast, null) != null
       ]
@@ -458,6 +470,23 @@ resource "meraki_switch_routing_multicast" "networks_switch_routing_multicast" {
   depends_on = [
     meraki_network_device_claim.networks_devices_claim,
   ]
+  lifecycle {
+    precondition {
+      condition     = length(flatten(each.value.unknown_stack_names)) == 0
+      error_message = "switch.routing_multicast.overrides[].stack_names of network ${each.key} references switch stacks not defined in switch_stacks: ${join(", ", flatten(each.value.unknown_stack_names))}."
+    }
+    precondition {
+      condition     = length(distinct(each.value.stack_names)) == length(each.value.stack_names)
+      error_message = "switch.routing_multicast.overrides[].stack_names of network ${each.key} lists a switch stack more than once."
+    }
+    precondition {
+      condition = each.value.overrides == null ? true : (
+        length(distinct(flatten([for override in each.value.overrides : override.stacks if override.stacks != null]))) ==
+        length(flatten([for override in each.value.overrides : override.stacks if override.stacks != null]))
+      )
+      error_message = "switch.routing_multicast.overrides of network ${each.key} targets the same switch stack more than once (stacks and stack_names combined)."
+    }
+  }
 }
 
 locals {

@@ -1,0 +1,34 @@
+meraki:
+  domains:
+    - name: example.test
+      organizations:
+        - name: example
+          networks:
+            - name: stacked
+              product_types: [switch]
+              devices:
+                - {name: switch-a, serial: QAAA-AAAA-0001}
+                - {name: switch-b, serial: QAAA-AAAA-0002}
+              switch_stacks:
+                - name: core
+                  devices: [switch-a, switch-b]
+              switch:
+                routing_multicast:
+                  default_settings:
+                    igmp_snooping: true
+                    flood_unknown_multicast_traffic: true
+                  overrides:
+                    - stack_names: [core]
+                      stacks: ["100"]
+                      igmp_snooping: false
+                      flood_unknown_multicast_traffic: false
+                    - switches: [QAAA-AAAA-0003]
+                      igmp_snooping: true
+                      flood_unknown_multicast_traffic: true
+            - name: defaults-only
+              product_types: [switch]
+              switch:
+                routing_multicast:
+                  default_settings:
+                    igmp_snooping: true
+                    flood_unknown_multicast_traffic: true
