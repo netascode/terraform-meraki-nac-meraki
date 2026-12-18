@@ -1,3 +1,9 @@
+## Unreleased
+
+New Features:
+
+- Identify the module in the HTTP User-Agent of Meraki API requests through a `provider_meta` block declaring the module name and release version (`NAC/<version>`), so module-driven traffic can be distinguished from bare provider usage. Requires a provider version that supports `provider_meta` (TODO: set minimum once released)
+
 ## 0.13.0
 
 New Features:
