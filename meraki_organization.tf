@@ -698,6 +698,8 @@ locals {
       for organization in try(domain.organizations, []) : [
         for routing_vrf in try(organization.routing_vrfs, []) : {
           key                 = format("%s/%s/%s", domain.name, organization.name, routing_vrf.name)
+          managed             = try(routing_vrf.managed, local.defaults.meraki.domains.organizations.routing_vrfs.managed, true)
+          organization_key    = format("%s/%s", domain.name, organization.name)
           organization_id     = local.organization_ids[format("%s/%s", domain.name, organization.name)]
           name                = try(routing_vrf.name, local.defaults.meraki.domains.organizations.routing_vrfs.name, null)
           description         = try(routing_vrf.description, local.defaults.meraki.domains.organizations.routing_vrfs.description, null)
@@ -710,8 +712,20 @@ locals {
   ])
 }
 
+locals {
+  managed_organizations_routing_vrfs = [
+    for v in local.organizations_routing_vrfs :
+    v if v.managed
+  ]
+
+  unmanaged_organizations_routing_vrfs = [
+    for v in local.organizations_routing_vrfs :
+    v if !v.managed
+  ]
+}
+
 resource "meraki_routing_vrf" "organizations_routing_vrfs" {
-  for_each            = { for v in local.organizations_routing_vrfs : v.key => v }
+  for_each            = { for v in local.managed_organizations_routing_vrfs : v.key => v }
   organization_id     = each.value.organization_id
   name                = each.value.name
   description         = each.value.description
@@ -722,6 +736,38 @@ resource "meraki_routing_vrf" "organizations_routing_vrfs" {
     meraki_organization_early_access_features_opt_in.organizations_early_access_features_opt_ins,
     meraki_appliance_routing_vrfs_settings.organizations_appliance_routing_vrfs_settings_enabled,
   ]
+}
+
+locals {
+  # One list lookup per organization that has at least one unmanaged VRF.
+  unmanaged_routing_vrf_organization_keys = toset([
+    for v in local.unmanaged_organizations_routing_vrfs : v.organization_key
+  ])
+}
+
+# The singular meraki_routing_vrf data source cannot look up by name (provider bug), so list
+# all VRFs of the organization and match on name below.
+data "meraki_routing_vrfs" "organizations_routing_vrfs" {
+  for_each        = local.unmanaged_routing_vrf_organization_keys
+  organization_id = local.organization_ids[each.key]
+  depends_on = [
+    meraki_organization_early_access_features_opt_in.organizations_early_access_features_opt_ins,
+    meraki_appliance_routing_vrfs_settings.organizations_appliance_routing_vrfs_settings_enabled,
+  ]
+}
+
+locals {
+  organizations_routing_vrf_ids = {
+    for v in local.organizations_routing_vrfs :
+    v.key => (
+      v.managed
+      ? meraki_routing_vrf.organizations_routing_vrfs[v.key].id
+      : one([
+        for i in data.meraki_routing_vrfs.organizations_routing_vrfs[v.organization_key].items :
+        i.id if i.name == v.name
+      ])
+    )
+  }
 }
 
 locals {
