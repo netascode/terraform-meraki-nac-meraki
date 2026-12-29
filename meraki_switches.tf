@@ -41,8 +41,10 @@ locals {
             name       = try(switch_access_policy.name, local.defaults.meraki.domains.organizations.networks.switch.access_policies.name, null)
             radius_servers = [
               for radius_server in try(switch_access_policy.radius_servers, []) : {
-                # TODO Map from organization_radius_server_name.
-                organization_radius_server_id = try(radius_server.organization_radius_server_id, local.defaults.meraki.domains.organizations.networks.switch.access_policies.radius_servers.organization_radius_server_id, null)
+                organization_radius_server_id = try(
+                  local.organizations_authentication_radius_server_ids[format("%s/%s", domain.name, organization.name)][radius_server.organization_radius_server_name],
+                  null
+                )
                 host                          = try(radius_server.host, local.defaults.meraki.domains.organizations.networks.switch.access_policies.radius_servers.host, null)
                 port                          = try(radius_server.port, local.defaults.meraki.domains.organizations.networks.switch.access_policies.radius_servers.port, null)
                 secret                        = try(radius_server.secret, local.defaults.meraki.domains.organizations.networks.switch.access_policies.radius_servers.secret, null)
@@ -61,8 +63,10 @@ locals {
             radius_accounting_enabled                = try(switch_access_policy.radius_accounting, local.defaults.meraki.domains.organizations.networks.switch.access_policies.radius_accounting, null)
             radius_accounting_servers = try(switch_access_policy.radius_accounting_servers, null) == null ? null : [
               for radius_accounting_server in try(switch_access_policy.radius_accounting_servers, []) : {
-                # TODO Map from organization_radius_server_name.
-                organization_radius_server_id = try(radius_accounting_server.organization_radius_server_id, local.defaults.meraki.domains.organizations.networks.switch.access_policies.radius_accounting_servers.organization_radius_server_id, null)
+                organization_radius_server_id = try(
+                  local.organizations_authentication_radius_server_ids[format("%s/%s", domain.name, organization.name)][radius_accounting_server.organization_radius_server_name],
+                  null
+                )
                 host                          = try(radius_accounting_server.host, local.defaults.meraki.domains.organizations.networks.switch.access_policies.radius_accounting_servers.host, null)
                 port                          = try(radius_accounting_server.port, local.defaults.meraki.domains.organizations.networks.switch.access_policies.radius_accounting_servers.port, null)
                 secret                        = try(radius_accounting_server.secret, local.defaults.meraki.domains.organizations.networks.switch.access_policies.radius_accounting_servers.secret, null)

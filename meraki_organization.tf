@@ -830,6 +830,41 @@ resource "meraki_organization_auth_radius_server" "organizations_authentication_
 }
 
 locals {
+  # Organizations where some switch access policy references an org RADIUS server by name.
+  radius_server_lookup_organization_keys = toset(flatten([
+    for domain in try(local.meraki.domains, []) : [
+      for organization in try(domain.organizations, []) : [
+        for network in try(organization.networks, []) : [
+          for policy in try(network.switch.access_policies, []) : [
+            for s in concat(try(policy.radius_servers, []), try(policy.radius_accounting_servers, [])) :
+            format("%s/%s", domain.name, organization.name)
+            if try(s.organization_radius_server_name, null) != null
+          ]
+        ]
+      ]
+    ]
+  ]))
+}
+
+data "meraki_organization_auth_radius_servers" "organizations_authentication_radius_servers" {
+  for_each        = local.radius_server_lookup_organization_keys
+  organization_id = local.organization_ids[each.key]
+  depends_on      = [meraki_organization_auth_radius_server.organizations_authentication_radius_servers]
+}
+
+locals {
+  # org key => { name => id }. Existing servers first, servers managed here override.
+  organizations_authentication_radius_server_ids = {
+    for k in local.radius_server_lookup_organization_keys : k => merge(
+      { for i in data.meraki_organization_auth_radius_servers.organizations_authentication_radius_servers[k].items : i.name => i.id },
+      { for v in local.organizations_authentication_radius_servers :
+        v.name => meraki_organization_auth_radius_server.organizations_authentication_radius_servers[v.key].id
+        if format("%s/%s", split("/", v.key)[0], split("/", v.key)[1]) == k }
+    )
+  }
+}
+
+locals {
   organizations_integrations_xdr_networks = flatten([
     for domain in try(local.meraki.domains, []) : [
       for organization in try(domain.organizations, []) : {
