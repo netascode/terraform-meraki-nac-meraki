@@ -221,6 +221,7 @@ organizations_policy_objects_group:
   object_names: list(str(min=1, max=127, required=False), required=False)
 organizations_routing_vrf:
   name: regex(r'^(?![Dd][Ee][Ff][Aa][Uu][Ll][Tt]$)\S{1,32}$')
+  managed: bool(required=False)
   description: str(min=1, max=1024, required=False)
   route_distinguisher: str(min=1, max=127, required=False)
   route_target: str(min=1, max=127, required=False)

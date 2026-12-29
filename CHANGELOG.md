@@ -1,3 +1,7 @@
+## Unreleased
+
+- Add `managed` flag to `organizations_routing_vrfs`. When `managed: false`, the existing VRF is resolved by name from the organization's VRF list (`meraki_routing_vrfs` data source) instead of being created, so it can be referenced by `vrf_name` on VLANs, Single LAN, static routes, traffic shaping and VPN hubs.
+
 ## 1.0.0
 
 This is the first generally available (GA) release of the module. It contains no functional changes compared to `0.13.0`, apart from raising the minimum required `CiscoDevNet/meraki` provider to `1.17.1`.
